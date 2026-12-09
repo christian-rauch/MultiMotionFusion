@@ -6,8 +6,6 @@ source /etc/lsb-release
 
 if [ "$DISTRIB_RELEASE" == "20.04" ]; then
     ROS_DIST="noetic"
-elif [ "$DISTRIB_RELEASE" == "22.04" ]; then
-    ROS_DIST="humble"
 elif [ "$DISTRIB_RELEASE" == "24.04" ]; then
     ROS_DIST="jazzy"
 elif [ "$DISTRIB_RELEASE" == "26.04" ]; then
