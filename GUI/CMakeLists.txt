@@ -50,8 +50,11 @@ if(ROSNODE)
     add_compile_options(-DROSREADER)
     find_package(image_transport REQUIRED)
     find_package(tf2_ros REQUIRED)
-    find_package(cob_srvs REQUIRED)
+    if(HASROS1)
+        find_package(cob_srvs REQUIRED)
+    endif()
     find_package(std_srvs REQUIRED)
+    find_package(std_msgs REQUIRED)
 endif()
 
 if(ROSBAG OR ROSNODE)
@@ -145,6 +148,7 @@ if(ROSNODE)
         ${tf2_ros_INCLUDE_DIRS}
         ${cob_srvs_INCLUDE_DIRS}
         ${std_srvs_INCLUDE_DIRS}
+        ${std_msgs_INCLUDE_DIRS}
     )
     target_link_libraries(MultiMotionFusionTools
         ${roscpp_LIBRARIES}
@@ -152,6 +156,7 @@ if(ROSNODE)
         ${tf2_ros_LIBRARIES}
         ${cob_srvs_LIBRARIES}
         ${std_srvs_LIBRARIES}
+        ${std_msgs_LIBRARIES}
     )
 if(HASROS2)
     target_link_libraries(MultiMotionFusionTools
