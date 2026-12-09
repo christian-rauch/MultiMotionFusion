@@ -16,11 +16,6 @@ if [ "$DISTRIB_RELEASE" = "20.04" ]; then
     CUDA_VER="12-9"
     ROS_VER=""
     ROS_DIST="noetic"
-elif [ "$DISTRIB_RELEASE" = "22.04" ]; then
-    CUDA_REPO_VER="ubuntu2204"
-    CUDA_VER="13-5"
-    ROS_VER="2"
-    ROS_DIST="humble"
 elif [ "$DISTRIB_RELEASE" == "24.04" ]; then
     CUDA_REPO_VER="ubuntu2404"
     CUDA_VER="13-5"
