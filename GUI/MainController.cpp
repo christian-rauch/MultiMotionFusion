@@ -182,6 +182,9 @@ MainController::MainController(int argc, char* argv[])
   Parse::get().arg(argc, argv, "-lvl_init", odom_cfg.init_lvl);
   Parse::get().arg(argc, argv, "-lvl_segm", odom_cfg.segm_lvl);
 
+  // parse before the ROS interface is created, which may override it via ROS parameters
+  Parse::get().arg(argc, argv, "-segm_mode", segm_cfg.mode);
+
   Parse::get().arg(argc, argv, "-l", logFile);
   if (logFile.length()) {
     if (std::filesystem::exists(logFile) && boost::algorithm::ends_with(logFile, ".klg")) {
@@ -284,6 +287,9 @@ MainController::MainController(int argc, char* argv[])
 #endif
 #ifdef ROSUI
     ui_control = std::make_unique<RosInterface>(&gui, &mmf);
+#if defined(ROS2)
+    ui_control->declare_parameters(odom_cfg, segm_cfg);
+#endif
 #endif
 #if defined(ROS2)
     // add nodes to executor
@@ -391,8 +397,6 @@ MainController::MainController(int argc, char* argv[])
   if (Parse::get().arg(argc, argv, "-k", tmpFloat) > -1) gui->unaryErrorK->Ref()->Set(tmpFloat);
 
   Parse::get().arg(argc, argv, "-model", keypoint_model_path);
-
-  Parse::get().arg(argc, argv, "-segm_mode", segm_cfg.mode);
 
   Parse::get().arg(argc, argv, "-segm_sp_size", segm_cfg.sp_size);
 
