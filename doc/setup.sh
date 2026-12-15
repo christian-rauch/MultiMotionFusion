@@ -36,7 +36,7 @@ wget https://developer.download.nvidia.com/compute/cuda/repos/${CUDA_REPO_VER}/x
 sudo dpkg -i cuda-keyring_1.1-1_all.deb
 rm cuda-keyring_1.1-1_all.deb
 sudo apt update
-sudo apt install --no-install-recommends -y cuda-libraries-dev-${CUDA_VER} cuda-compiler-${CUDA_VER} cuda-nvtx-${CUDA_VER}
+sudo apt install --no-install-recommends -y cuda-libraries-dev-${CUDA_VER} cuda-compiler-${CUDA_VER} cuda-nvtx-${CUDA_VER} libcudnn9-cuda-${CUDA_VER%%-*}
 
 echo "install ROS ${ROS_VER}"
 if [ "${ROS_VER}" = "" ]; then
