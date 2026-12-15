@@ -17,8 +17,15 @@
  */
 
 #include "MainController.h"
+#include <cstdlib>
 
 int main(int argc, char* argv[]) {
+  // CUDA-OpenGL interop requires the OpenGL context to live on the NVIDIA GPU.
+  // On hybrid-GPU systems (PRIME), request NVIDIA render offload before any
+  // window/GL context is created. Existing user settings are not overwritten.
+  setenv("__NV_PRIME_RENDER_OFFLOAD", "1", 0);
+  setenv("__GLX_VENDOR_LIBRARY_NAME", "nvidia", 0);
+
   MainController mainController(argc, argv);
 
   mainController.launch();
