@@ -42,7 +42,8 @@ GPUTexture::GPUTexture(const int width, const int height, const GLenum internalF
       cudaRes(0),
       cudaSurfHandle(0) {
   if (cuda) {
-    cudaGraphicsGLRegisterImage(&cudaRes, texture->tid, GL_TEXTURE_2D, cudaFlags);
+    // fails if the OpenGL context is not on the CUDA device (e.g. integrated GPU on PRIME systems)
+    cudaSafeCall(cudaGraphicsGLRegisterImage(&cudaRes, texture->tid, GL_TEXTURE_2D, cudaFlags));
 
     if (cudaFlags == cudaGraphicsRegisterFlagsSurfaceLoadStore) {
       assert(internalFormat == GL_R32F || internalFormat == GL_LUMINANCE32F_ARB);
