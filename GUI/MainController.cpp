@@ -451,10 +451,10 @@ MainController::MainController(int argc, char* argv[])
 MainController::~MainController() {
 #ifdef ROSNODE
 #ifdef ROS1
-  executor->stop();
+  if (executor) executor->stop();
 #elif defined(ROS2)
-  executor->cancel();
-  spinner.join();
+  if (executor) executor->cancel();
+  if (spinner.joinable()) spinner.join();
 #endif
 #endif
   if (mmf) {
