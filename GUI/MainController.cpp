@@ -472,6 +472,17 @@ MainController::~MainController() {
   if (resizeStream) {
     delete resizeStream;
   }
+
+#if defined(ROSNODE) && defined(ROS2)
+#ifdef ROSUI
+  ui_control.reset();
+#endif
+#ifdef ROSSTATE
+  state_publisher.reset();
+#endif
+  logReader.reset();
+  if (rclcpp::ok()) rclcpp::shutdown();
+#endif
 }
 
 void MainController::loadCalibration(const std::string& filename) {
