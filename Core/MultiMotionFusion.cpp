@@ -436,7 +436,7 @@ bool MultiMotionFusion::processFrame(const FrameData& frame, const Eigen::Matrix
         }
 
         // visualise segmentation and last keypoint location
-        if (!segm_tracks.empty()) {
+        if (showTracks && !segm_tracks.empty()) {
           cv::Mat segm_tracks_img(segm.size(), CV_8UC3);
           pangolin::ColourWheel colour_spacing;
           // segments
@@ -848,7 +848,7 @@ bool MultiMotionFusion::processFrame(const FrameData& frame, const Eigen::Matrix
 
   TOCK("Run");
 
-  cv::waitKey(1);
+  if (showTracks) cv::waitKey(1);
 
   return false;
 }

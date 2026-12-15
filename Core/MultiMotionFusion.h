@@ -257,6 +257,7 @@ class MultiMotionFusion {
   void setEnableMultipleModels(bool val) { enableMultipleModels = val; }
   void setEnableRedetection(bool val) { enableRedetection = val; }
   void setSetInhibit(bool val) { inhibitModels = val; }
+  void setShowTracks(bool val) { showTracks = val; }
   void setEnableSmartModelDelete(bool val) { enableSmartModelDelete = val; }
   // void setCrfUnaryWeightErrorBackground(const float& val);
   // void setCrfUnaryWeightConfBackground(const float& val);
@@ -413,6 +414,7 @@ class MultiMotionFusion {
   bool enableSmartModelDelete = true;
   std::atomic<bool> enableRedetection = true;
   std::atomic<bool> inhibitModels = false;
+  bool showTracks = false;
   bool enableModelMerging = false;
   bool enableSpawnSubtraction = true;
   bool enablePoseLogging = true;

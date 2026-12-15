@@ -68,6 +68,7 @@
     -r      Rewind and loop log forever.
     -ftf    Do frame-to-frame RGB tracking.
     -sc     Showcase mode (minimal GUI).
+    -show_tracks  Show keypoint tracks per segment in a separate window.
     -vxp    Use visionx point cloud reader. Provide the name of the Provider.
     -vxf    Use together with visionx point cloud reader option. Provide the name for the file.
 
@@ -380,6 +381,7 @@ MainController::MainController(int argc, char* argv[])
   exportModels = Parse::get().arg(argc, argv, "-em", empty) > -1;
 
   showcaseMode = Parse::get().arg(argc, argv, "-sc", empty) > -1;
+  showTracks = Parse::get().arg(argc, argv, "-show_tracks", empty) > -1;
   gui = new GUI(logFile.length() == 0, showcaseMode);
 
   if (Parse::get().arg(argc, argv, "-d", tmpFloat) > -1) gui->depthCutoff->Ref()->Set(tmpFloat);
@@ -536,6 +538,7 @@ void MainController::launch() {
       }
 
       mmf->preallocateModels(preallocatedModelsCount);
+      mmf->setShowTracks(showTracks);
 
       auto globalModel = mmf->getBackgroundModel();
       gui->addModel(globalModel->getID(), globalModel->getConfidenceThreshold());
