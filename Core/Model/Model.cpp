@@ -125,7 +125,7 @@ const int Model::MAX_NODES = Model::NODE_TEXTURE_DIMENSION / 16;  // 16 floats p
 
 const int Model::bufferSize = Model::MAX_VERTICES * Vertex::SIZE;
 
-GPUTexture Model::deformationNodes = GPUTexture(NODE_TEXTURE_DIMENSION, 1, GL_LUMINANCE32F_ARB, GL_LUMINANCE, GL_FLOAT);
+std::weak_ptr<GPUTexture> Model::sharedDeformationNodes;
 
 tracker::KeypointPtr project_kp(const tracker::KeypointPtr &origin_kp, const Eigen::Isometry3d &T)
 {
@@ -170,6 +170,12 @@ Model::Model(unsigned char id, float confidenceThresh, const OdometryConfig &odo
   }
 
   if (enablePoseLogging) poseLog.reserve(1000);
+
+  deformationNodes = sharedDeformationNodes.lock();
+  if (!deformationNodes) {
+    deformationNodes = std::make_shared<GPUTexture>(NODE_TEXTURE_DIMENSION, 1, GL_LUMINANCE32F_ARB, GL_LUMINANCE, GL_FLOAT);
+    sharedDeformationNodes = deformationNodes;
+  }
 
   float* vertices = new float[bufferSize];
 
@@ -1054,7 +1060,7 @@ void Model::clean(  // FIXME what happens with object models and ferns here?
 
   if (graph.size() > 0) {
     // Can be optimised by only uploading new nodes with offset
-    glBindTexture(GL_TEXTURE_2D, deformationNodes.texture->tid);
+    glBindTexture(GL_TEXTURE_2D, deformationNodes->texture->tid);
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, graph.size(), 1, GL_LUMINANCE, GL_FLOAT, graph.data());
   }
 
@@ -1123,7 +1129,7 @@ void Model::clean(  // FIXME what happens with object models and ferns here?
   glBindTexture(GL_TEXTURE_2D, indexMap.getSparseNormalRadTex()->texture->tid);
 
   glActiveTexture(GL_TEXTURE4);
-  glBindTexture(GL_TEXTURE_2D, deformationNodes.texture->tid);
+  glBindTexture(GL_TEXTURE_2D, deformationNodes->texture->tid);
 
   glActiveTexture(GL_TEXTURE5);
   glBindTexture(GL_TEXTURE_2D, indexMap.getDepthTex()->texture->tid);
