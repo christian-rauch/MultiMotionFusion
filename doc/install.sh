@@ -6,10 +6,10 @@ source /etc/lsb-release
 
 if [ "$DISTRIB_RELEASE" == "20.04" ]; then
     ROS_DIST="noetic"
-elif [ "$DISTRIB_RELEASE" == "22.04" ]; then
-    ROS_DIST="humble"
 elif [ "$DISTRIB_RELEASE" == "24.04" ]; then
     ROS_DIST="jazzy"
+elif [ "$DISTRIB_RELEASE" == "26.04" ]; then
+    ROS_DIST="lyrical"
 else
     echo "unsupported Ubuntu distribution ($DISTRIB_RELEASE)"
     exit 1
@@ -19,7 +19,7 @@ source /opt/ros/${ROS_DIST}/setup.bash
 
 # determine repo from environment variables inside CI or use defaults
 MMF_REPO_URL="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-christian-rauch/MultiMotionFusion}"
-MMF_BRANCH="${GITHUB_HEAD_REF:-master}"
+MMF_BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-master}}"
 
 echo "setup workspace"
 mkdir -p ~/mmf_ws/

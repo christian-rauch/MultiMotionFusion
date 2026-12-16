@@ -12,10 +12,11 @@
     #include <rclcpp/rclcpp.hpp>
     #include <std_srvs/srv/trigger.hpp>
     #include <std_srvs/srv/set_bool.hpp>
-    #include <cob_srvs/srv/set_int.hpp>
-    #include <cob_srvs/srv/set_string.hpp>
+    #include <std_msgs/msg/int32.hpp>
+    #include <rcl_interfaces/msg/set_parameters_result.hpp>
+    #include <unordered_map>
+    #include <unordered_set>
     using namespace std_srvs::srv;
-    using namespace cob_srvs::srv;
 #endif
 
 // manually include some headers here, since they are missing from 'GUI.h'
@@ -54,13 +55,15 @@ public:
     template<bool P>
     bool on_start_stop(Trigger::Request::ConstSharedPtr req, Trigger::Response::SharedPtr res);
 
-    bool on_deactivate(SetInt::Request::ConstSharedPtr req, SetInt::Response::SharedPtr res);
+    void declare_parameters(OdometryConfig &odom_cfg, SegmentationConfiguration &segm_cfg);
 
-    bool on_set_odom_init(SetString::Request::ConstSharedPtr req, SetString::Response::SharedPtr res);
+    void on_deactivate(const std_msgs::msg::Int32::ConstSharedPtr msg);
 
     bool on_set_icp_refine(SetBool::Request::ConstSharedPtr req, SetBool::Response::SharedPtr res);
 
-    bool on_set_segm_mode(SetString::Request::ConstSharedPtr req, SetString::Response::SharedPtr res);
+    rcl_interfaces::msg::SetParametersResult on_validate_parameters(const std::vector<rclcpp::Parameter> &parameters);
+
+    void on_parameters_set(const std::vector<rclcpp::Parameter> &parameters);
 #endif
 
 #if defined(ROS2)
@@ -89,9 +92,15 @@ private:
     rclcpp::Service<SetBool>::SharedPtr srv_pause;
     rclcpp::Service<Trigger>::SharedPtr srv_start;
     rclcpp::Service<Trigger>::SharedPtr srv_stop;
-    rclcpp::Service<SetInt>::SharedPtr srv_deactivate_model;
-    rclcpp::Service<SetString>::SharedPtr srv_set_odom_init;
+    rclcpp::Subscription<std_msgs::msg::Int32>::SharedPtr sub_deactivate_model;
     rclcpp::Service<SetBool>::SharedPtr srv_set_icp_refine;
-    rclcpp::Service<SetString>::SharedPtr srv_set_segm_mode;
+    rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr param_validate_handle;
+    rclcpp::node_interfaces::PostSetParametersCallbackHandle::SharedPtr param_set_handle;
+
+    // valid values for the string parameters
+    const std::unordered_map<std::string, std::unordered_set<std::string>> valid_parameter_values{
+        {"odom_init", {{}, "kp", "tf"}},
+        {"segm_mode", {{}, "flow_crf"}},
+    };
 #endif
 };

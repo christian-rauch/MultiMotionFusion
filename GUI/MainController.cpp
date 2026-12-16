@@ -68,6 +68,7 @@
     -r      Rewind and loop log forever.
     -ftf    Do frame-to-frame RGB tracking.
     -sc     Showcase mode (minimal GUI).
+    -show_tracks  Show keypoint tracks per segment in a separate window.
     -vxp    Use visionx point cloud reader. Provide the name of the Provider.
     -vxf    Use together with visionx point cloud reader option. Provide the name for the file.
 
@@ -182,6 +183,9 @@ MainController::MainController(int argc, char* argv[])
   Parse::get().arg(argc, argv, "-lvl_init", odom_cfg.init_lvl);
   Parse::get().arg(argc, argv, "-lvl_segm", odom_cfg.segm_lvl);
 
+  // parse before the ROS interface is created, which may override it via ROS parameters
+  Parse::get().arg(argc, argv, "-segm_mode", segm_cfg.mode);
+
   Parse::get().arg(argc, argv, "-l", logFile);
   if (logFile.length()) {
     if (std::filesystem::exists(logFile) && boost::algorithm::ends_with(logFile, ".klg")) {
@@ -284,6 +288,9 @@ MainController::MainController(int argc, char* argv[])
 #endif
 #ifdef ROSUI
     ui_control = std::make_unique<RosInterface>(&gui, &mmf);
+#if defined(ROS2)
+    ui_control->declare_parameters(odom_cfg, segm_cfg);
+#endif
 #endif
 #if defined(ROS2)
     // add nodes to executor
@@ -374,6 +381,7 @@ MainController::MainController(int argc, char* argv[])
   exportModels = Parse::get().arg(argc, argv, "-em", empty) > -1;
 
   showcaseMode = Parse::get().arg(argc, argv, "-sc", empty) > -1;
+  showTracks = Parse::get().arg(argc, argv, "-show_tracks", empty) > -1;
   gui = new GUI(logFile.length() == 0, showcaseMode);
 
   if (Parse::get().arg(argc, argv, "-d", tmpFloat) > -1) gui->depthCutoff->Ref()->Set(tmpFloat);
@@ -391,8 +399,6 @@ MainController::MainController(int argc, char* argv[])
   if (Parse::get().arg(argc, argv, "-k", tmpFloat) > -1) gui->unaryErrorK->Ref()->Set(tmpFloat);
 
   Parse::get().arg(argc, argv, "-model", keypoint_model_path);
-
-  Parse::get().arg(argc, argv, "-segm_mode", segm_cfg.mode);
 
   Parse::get().arg(argc, argv, "-segm_sp_size", segm_cfg.sp_size);
 
@@ -447,10 +453,10 @@ MainController::MainController(int argc, char* argv[])
 MainController::~MainController() {
 #ifdef ROSNODE
 #ifdef ROS1
-  executor->stop();
+  if (executor) executor->stop();
 #elif defined(ROS2)
-  executor->cancel();
-  spinner.join();
+  if (executor) executor->cancel();
+  if (spinner.joinable()) spinner.join();
 #endif
 #endif
   if (mmf) {
@@ -468,6 +474,17 @@ MainController::~MainController() {
   if (resizeStream) {
     delete resizeStream;
   }
+
+#if defined(ROSNODE) && defined(ROS2)
+#ifdef ROSUI
+  ui_control.reset();
+#endif
+#ifdef ROSSTATE
+  state_publisher.reset();
+#endif
+  logReader.reset();
+  if (rclcpp::ok()) rclcpp::shutdown();
+#endif
 }
 
 void MainController::loadCalibration(const std::string& filename) {
@@ -521,6 +538,7 @@ void MainController::launch() {
       }
 
       mmf->preallocateModels(preallocatedModelsCount);
+      mmf->setShowTracks(showTracks);
 
       auto globalModel = mmf->getBackgroundModel();
       gui->addModel(globalModel->getID(), globalModel->getConfidenceThreshold());

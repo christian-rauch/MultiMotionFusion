@@ -370,7 +370,8 @@ class Model {
   unsigned int count;
 
   // 16 floats stored column-major yo'
-  static GPUTexture deformationNodes;  // Todo outsource to derived class?
+  std::shared_ptr<GPUTexture> deformationNodes;  // Todo outsource to derived class?
+  static std::weak_ptr<GPUTexture> sharedDeformationNodes;
 
   OutputBuffer newUnstableBuffer;
   // Vbo, newUnstableFid;

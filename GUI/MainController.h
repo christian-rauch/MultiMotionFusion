@@ -55,6 +55,7 @@ class MainController {
   MultiMotionFusion* mmf;
   GUI* gui;
   bool showcaseMode;
+  bool showTracks;
   GroundTruthOdometry* groundTruthOdometry;
   GroundTruthOdometryInterface *gt_odom = nullptr;
   GroundTruthOdometryInterface *gt_init = nullptr;

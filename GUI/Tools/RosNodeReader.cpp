@@ -46,8 +46,11 @@ RosNodeReader::RosNodeReader(const uint32_t synchroniser_queue_size,
   sub_colour.subscribe(*it, resolve("colour"), 1);
   sub_depth.subscribe(*it, resolve("depth"), 1);
 #elif defined(ROS2)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
   sub_colour.subscribe(n.get(), resolve("colour"), transport);
   sub_depth.subscribe(n.get(), resolve("depth"), transport);
+#pragma GCC diagnostic pop
 #endif
 
   sync = std::make_unique<message_filters::Synchronizer<ApproximateTimePolicy>>(ApproximateTimePolicy(synchroniser_queue_size));
